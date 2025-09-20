@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Feliz Día de Amor y Amistad 💛</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: linear-gradient(to top, #fff7ae, #ffe680);
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      text-align: center;
+      color: #333;
+      overflow-x: hidden;
+    }
+    h1 { margin-top: 20px; font-size: 2.5em; color: #d17b00; }
+    .carta { background: white; width: 60%; margin: 20px auto; padding: 20px; border-radius: 20px; box-shadow: 0 0 15px rgba(0,0,0,0.2); }
+
+    @keyframes flotar { 0% { transform: translateY(100vh) rotate(0deg); } 100% { transform: translateY(-20vh) rotate(360deg); } }
+    .girasol { position: absolute; width: 60px; height: 60px; animation: flotar 12s linear infinite; }
+
+    #juego { margin-top: 20px; background: #fff6d9; padding: 15px; border-radius: 15px; }
+    input { padding: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    button { padding: 8px 15px; background: #ffd84d; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Feliz Día de Amor y Amistad</h1>
+
+  <div class="carta">
+    <p>Vida mía,</p>
+    <p>En este día tan bello quiero mostrarte cuánto me importas y la gran inmensidad que significas para mí. Hoy te regalo un campo entero lleno de flores amarillas solo para ti, mi cielo.</p>
+    <p>Te dejo un pequeño reto, porque me encanta molestarte un ratito mi princesa bella.</p>
+  </div>
+
+  <div id="juego">
+    <h3>Descifra el mensaje secreto 🕵️‍♀️</h3>
+    <p><strong>Pista:</strong> El mensaje está en <em>Cifrado César (las iteraciones son un numero muy especial para nosotros)</em></p>
+    <p id="mensajeCifrado">Eo lwz nzx ezñl ws lvwl j nzclkzx</p>
+
+    <input type="text" id="respuesta" placeholder="Escribe tu respuesta...">
+    <button onclick="verificar()">Comprobar</button>
+    <p id="resultado"></p>
+    <div style="text-align:center; margin-top:20px;">
+  <img id="cupon" src="cupon.png" alt="Cupón especial" 
+       style="display:none; max-width:300px; border-radius:10px;">
+  </div>
+
+  <script>
+    // --- girasol SVG ---
+    const girasolSVG = (function(){
+      const petals = Array.from({length:16}, (_,i) => {
+        const angle = (360/16)*i;
+        return `<ellipse cx="64" cy="30" rx="10" ry="25" transform="rotate(${angle} 64 64)"/>`;
+      }).join('');
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+        <circle cx="64" cy="64" r="20" fill="#5c3b1e"/>
+        <g fill="#ffcf33">${petals}</g>
+      </svg>`;
+    })();
+
+    // Generar girasoles flotando
+    for(let i=0; i<15; i++){
+      let flor = document.createElement("div");
+      flor.classList.add("girasol");
+      flor.innerHTML = girasolSVG;
+      flor.style.left = Math.random() * 100 + "vw";
+      flor.style.animationDuration = (6 + Math.random() * 6) + "s";
+      flor.style.top = Math.random() * 50 + "vh";
+      // variar tamaño para que quede bonito
+      const scale = 0.6 + Math.random()*1.1;
+      flor.style.transform = `scale(${scale})`;
+      document.body.appendChild(flor);
+    }
+
+    // Funciones para descifrar y normalizar
+    const SP_ALPH = "abcdefghijklmnñopqrstuvwxyz"; // 27 letras
+
+    function decryptCaesarSpanish(text, shift){
+      let out = "";
+      for(const ch of text){
+        const lower = ch.toLowerCase();
+        const idx = SP_ALPH.indexOf(lower);
+        if(idx !== -1){
+          let newIdx = (idx - shift) % SP_ALPH.length;
+          if(newIdx < 0) newIdx += SP_ALPH.length;
+          const newChar = SP_ALPH[newIdx];
+          out += (ch === ch.toUpperCase()) ? newChar.toUpperCase() : newChar;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function normalizeText(s){
+      s = s.replace(/Ñ/g,'__ENYE_UP__').replace(/ñ/g,'__ENYE__');
+      s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      s = s.replace(/__ENYE_UP__/g,'Ñ').replace(/__ENYE__/g,'ñ');
+      s = s.toLowerCase().replace(/[^a-zñ\s]/g, '');
+      s = s.replace(/\s+/g,' ').trim();
+      return s;
+    }
+
+    // --- Verificación usando 11 iteraciones ---
+    const SHIFT = 11; // si cambias esto, cambia también la pista/nota visible
+
+    function verificar(){
+      const cipher = document.getElementById('mensajeCifrado').textContent.trim();
+      const userRaw = document.getElementById('respuesta').value;
+      const decrypted = decryptCaesarSpanish(cipher, SHIFT);
+      const normalizedDecrypted = normalizeText(decrypted);
+      const normalizedUser = normalizeText(userRaw);
+
+      const resultado = document.getElementById('resultado');
+
+      console.log("Cifrado:", cipher);
+      console.log("Descifrado (sin normalizar):", decrypted);
+      console.log("Descifrado (normalizado):", normalizedDecrypted);
+
+      if(normalizedUser === normalizedDecrypted){
+        resultado.innerHTML = "💛✨ ¡Le atinaste, mi princesa! Toma un cupón para lo que quieras ✨💛";
+        document.getElementById("cupon").style.display = "block";
+      } else {
+        resultado.innerHTML = "❌ Yo sé que tú puedes, inténtalo de nuevo 😉";
+      }
+    }
+  </script>
+</body>
+</html>
